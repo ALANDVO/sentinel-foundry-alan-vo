@@ -52,7 +52,7 @@ async def ready(session: AsyncSession = Depends(get_session_dependency)):
     providers_healthy = sum(1 for r in health_results.values() if r["healthy"])
 
     return ReadyResponse(
-        status="ready" if db_ok and providers_loaded > 0 else "not_ready",
+        status="ready" if db_ok and providers_loaded > 0 and providers_healthy > 0 else "not_ready",
         database=db_ok,
         providers_loaded=providers_loaded,
         providers_healthy=providers_healthy,
