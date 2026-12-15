@@ -133,3 +133,58 @@ class TestProvidersAPI:
         assert disabled.status_code == 200
         assert disabled.json()["total"] == 1
         assert disabled.json()["items"][0]["name"] == "Disabled Provider"
+    @pytest.mark.asyncio
+    async def test_provider_type_filtering(self, client: AsyncClient, sample_provider_data):
+        """Test filtering providers by type."""
+        await client.post("/auth/demo-login")
+
+        # Create providers of different types
+        await client.post("/api/v1/providers", json={
+            **sample_provider_data,
+            "type": "openai-compatible",
+            "name": "OpenAI Provider",
+        })
+        await client.post("/api/v1/providers", json={
+            "name": "Anthropic Provider",
+            "type": "anthropic",
+            "base_url": "https://api.anthropic.com",
+            "api_key": "sk-ant-test",
+            "model": "claude-3-sonnet",
+            "enabled": True,
+        })
+        await client.post("/api/v1/providers", json={
+            "name": "Gemini Provider",
+            "type": "gemini",
+            "base_url": "https://generativelanguage.googleapis.com",
+            "api_key": "gemini-test",
+            "model": "gemini-pro",
+            "enabled": True,
+        })
+
+        # Filter by openai-compatible
+        openai = await client.get("/api/v1/providers?type=openai-compatible")
+        assert openai.status_code == 200
+        data = openai.json()
+        assert data["total"] == 1
+        assert data["items"][0]["name"] == "OpenAI Provider"
+
+        # Filter by anthropic
+        anthropic = await client.get("/api/v1/providers?type=anthropic")
+        assert anthropic.status_code == 200
+        data = anthropic.json()
+        assert data["total"] == 1
+        assert data["items"][0]["name"] == "Anthropic Provider"
+
+        # Filter by gemini
+        gemini = await client.get("/api/v1/providers?type=gemini")
+        assert gemini.status_code == 200
+        data = gemini.json()
+        assert data["total"] == 1
+        assert data["items"][0]["name"] == "Gemini Provider"
+
+        # Filter with no matches
+        none = await client.get("/api/v1/providers?type=ollama")
+        assert none.status_code == 200
+        data = none.json()
+        assert data["total"] == 0
+        assert len(data["items"]) == 0
