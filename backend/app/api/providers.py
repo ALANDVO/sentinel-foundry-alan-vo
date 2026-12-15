@@ -105,12 +105,18 @@ async def list_providers(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     enabled: Optional[bool] = Query(None),
+    type: Optional[str] = Query(
+        None,
+        pattern="^(openai-compatible|anthropic|gemini|ollama)$",
+    ),
     user: dict = Depends(require_operator),
     session: AsyncSession = Depends(get_session_dependency),
 ):
     query = select(Provider)
     if enabled is not None:
         query = query.where(Provider.enabled == enabled)
+    if type is not None:
+        query = query.where(Provider.type == type)
     query = query.order_by(desc(Provider.priority), Provider.created_at)
 
     total_result = await session.execute(select(func.count()).select_from(query.subquery()))

@@ -1,8 +1,17 @@
 # Changelog
 
+## 1.9.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.8.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.8.1 — work-in-progress checkpoint
+
+- Added `type` query parameter filter to `/api/v1/providers` endpoint, allowing filtering providers by type (openai-compatible, anthropic, gemini, ollama)
+- Added `test_provider_type_filtering` test in `backend/tests/test_providers.py`
 
 ## 1.7.0 — work-in-progress checkpoint
 
