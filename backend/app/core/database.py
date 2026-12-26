@@ -26,7 +26,25 @@ async_session_factory = async_sessionmaker(
 async def init_db() -> None:
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-    logger.info("Database initialized")
+
+        # Seed a demo provider if none exist and we're in demo mode
+        from sqlalchemy import select
+        from app.models import Provider
+        result = await conn.execute(select(Provider).limit(1))
+        if not result.scalar_one_or_none() and settings.app_env == "development":
+            demo = Provider(
+                name="Demo OpenAI",
+                type="openai-compatible",
+                base_url="https://api.openai.com/v1",
+                api_key="sk-dummy",
+                model="gpt-4o-mini",
+                enabled=True,
+                priority=10,
+                timeout_seconds=30,
+                max_retries=2,
+            )
+            conn.add(demo)
+    logger.info("Database initialized, demo provider seeded" if settings.app_env == "development" else "Database initialized")
 
 
 async def close_db() -> None:
