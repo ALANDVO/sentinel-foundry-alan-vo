@@ -1,6 +1,13 @@
 # Changelog
 
-## 1.10.0 — work-in-progress checkpoint
+## 1.11.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.10.1 — work-in-progress checkpoint
+
+- Made metadata handling in convert_anthropic_to_internal more explicit: `metadata = req.metadata if req.metadata is not None else {}` instead of `metadata=req.metadata or {}` (behavior unchanged, more explicit intent)
+- Added test `test_anthropic_messages_with_empty_metadata` verifying `metadata: {}` is handled correctly in the Anthropic messages API
 
 Partial code published for continued development. Known issues: STATUS.md.
 
